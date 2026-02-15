@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensi Perfect FF</title>
+
+<style>
+body{
+background:#0f0f0f;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+input,select,button{
+padding:8px;
+margin:5px;
+border-radius:8px;
+border:none;
+}
+button{
+background:#ff0000;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+.listaCelulares{
+background:#1a1a1a;
+max-height:200px;
+overflow-y:auto;
+margin:10px auto;
+width:90%;
+border-radius:10px;
+padding:10px;
+}
+.itemCelular{
+padding:6px;
+cursor:pointer;
+border-radius:6px;
+}
+.resultado{
+background:#1a1a1a;
+padding:15px;
+margin-top:20px;
+border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<h2>SENSI PERFECT FF</h2>
+
+<input type="text" id="pesquisa" onkeyup="filtrarCelulares()" placeholder="Pesquisar modelo"><br>
+
+<div class="listaCelulares" id="listaCelulares"></div>
+
+<p>Modelo escolhido: <span id="celularEscolhido">Nenhum</span></p>
+
+<input type="number" id="dpi" placeholder="DPI"><br>
+<input type="number" id="botao" placeholder="Botão de atirar"><br>
+
+<select id="luva">
+<option value="nao">Sem luvinha</option>
+<option value="sim">Com luvinha</option>
+</select><br>
+
+<button onclick="gerarSensi()">GERAR SENSI</button>
+
+<div class="resultado" id="resultado"></div>
+
+<script>
+
+/* BASE PADRÃO */
+const baseDPI = 320;
+const baseBotao = 45;
+
+/* SENSI BASE POR MODELO */
+const celulares = {
+
+/* REALME */
+"Realme 8": {geral:120, red:170, x2:160, x4:200, awm:6},
+"Realme 9": {geral:125, red:175, x2:165, x4:200, awm:7},
+"Realme 10": {geral:130, red:180, x2:170, x4:200, awm:8},
+"Realme 11": {geral:128, red:178, x2:168, x4:200, awm:7},
+"Realme 12": {geral:135, red:185, x2:175, x4:200, awm:9},
+"Realme 15": {geral:140, red:190, x2:180, x4:200, awm:10},
+
+/* IPHONE */
+"iPhone 11": {geral:100, red:150, x2:140, x4:180, awm:5},
+"iPhone 12": {geral:105, red:155, x2:145, x4:185, awm:5},
+"iPhone 13": {geral:110, red:160, x2:150, x4:190, awm:6},
+"iPhone 14": {geral:115, red:165, x2:155, x4:195, awm:6},
+"iPhone 15": {geral:120, red:170, x2:160, x4:200, awm:7},
+
+/* XIAOMI */
+"Xiaomi Redmi Note 10": {geral:130, red:180, x2:170, x4:200, awm:8},
+"Xiaomi Redmi Note 11": {geral:135, red:185, x2:175, x4:200, awm:9},
+"Xiaomi Redmi Note 12": {geral:140, red:190, x2:180, x4:200, awm:10},
+"Xiaomi 13": {geral:120, red:170, x2:160, x4:200, awm:7},
+
+/* POCO */
+"Poco X3": {geral:140, red:190, x2:180, x4:200, awm:10},
+"Poco X4": {geral:145, red:195, x2:185, x4:200, awm:10},
+"Poco X5": {geral:150, red:200, x2:190, x4:200, awm:10},
+
+/* LG */
+"LG K40": {geral:110, red:160, x2:150, x4:190, awm:6},
+"LG K50": {geral:115, red:165, x2:155, x4:195, awm:7},
+"LG Velvet": {geral:120, red:170, x2:160, x4:200, awm:8}
+
+};
+
+let celularSelecionado = "";
+
+function mostrarLista(lista){
+let div=document.getElementById("listaCelulares");
+div.innerHTML="";
+lista.forEach(modelo=>{
+let item=document.createElement("div");
+item.className="itemCelular";
+item.innerText=modelo;
+item.onclick=function(){
+document.querySelectorAll(".itemCelular")
+.forEach(el=>el.style.background="#1a1a1a");
+item.style.background="#333";
+celularSelecionado=modelo;
+document.getElementById("celularEscolhido").innerText=modelo;
+}
+div.appendChild(item);
+});
+}
+
+mostrarLista(Object.keys(celulares));
+
+function filtrarCelulares(){
+let texto=document.getElementById("pesquisa").value.toLowerCase();
+let filtrados=Object.keys(celulares)
+.filter(c=>c.toLowerCase().includes(texto));
+mostrarLista(filtrados);
+}
+
+function gerarSensi(){
+
+if(!celularSelecionado){
+alert("Escolha um modelo!");
+return;
+}
+
+let dpi=parseFloat(document.getElementById("dpi").value);
+let botao=parseFloat(document.getElementById("botao").value);
+let luva=document.getElementById("luva").value;
+
+if(!dpi || !botao){
+alert("Digite DPI e botão!");
+return;
+}
+
+let base = celulares[celularSelecionado];
+
+let escala = (dpi/baseDPI)*(botao/baseBotao);
+
+let geral = base.geral * escala;
+let red = base.red * escala;
+let x2 = base.x2 * escala;
+let x4 = base.x4 * escala;
+let awm = base.awm * escala;
+
+if(luva==="sim"){
+geral+=5;
+red+=5;
+}
+
+geral=Math.min(Math.round(geral),200);
+red=Math.min(Math.round(red),200);
+x2=Math.min(Math.round(x2),200);
+x4=Math.min(Math.round(x4),200);
+awm=Math.min(Math.round(awm),20);
+
+document.getElementById("resultado").innerHTML=
+`
+Modelo: ${celularSelecionado}<br><br>
+Geral: ${geral}<br>
+Red Dot: ${red}<br>
+2x: ${x2}<br>
+4x: ${x4}<br>
+AWM: ${awm}
+`;
+
+}
+
+</script>
+</body>
+</html>
